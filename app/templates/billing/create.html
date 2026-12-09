@@ -1,0 +1,458 @@
+
+{% extends "inventory/base.html" %}
+
+{% block title %}Create Invoice | Vighnesh StoreHub{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+    <div>
+        <h2>Create Invoice</h2>
+        <p>Generate a new customer bill.</p>
+    </div>
+
+    <a href="{{ url_for('billing.invoices') }}" class="btn">
+        Invoice History
+    </a>
+</div>
+
+<form method="POST" id="invoiceForm">
+
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+    <!-- CUSTOMER DETAILS -->
+    <div class="card">
+        <h3>Customer Details</h3>
+
+        <div class="row">
+            <div class="col-md-6">
+                <label>Customer Name</label>
+                <input type="text" name="customer_name"
+                       placeholder="Walk-in Customer">
+            </div>
+
+            <div class="col-md-6">
+                <label>Phone Number</label>
+                <input type="text" name="customer_phone"
+                       placeholder="Customer phone">
+            </div>
+
+            <div class="col-md-6">
+                <label>Email</label>
+                <input type="email" name="customer_email">
+            </div>
+
+            <div class="col-md-6">
+                <label>Customer State</label>
+                <select name="customer_state" id="customerState">
+                    <option value="Maharashtra" selected>Maharashtra</option>
+                    <option value="Gujarat">Gujarat</option>
+                    <option value="Goa">Goa</option>
+                    <option value="Karnataka">Karnataka</option>
+                    <option value="Madhya Pradesh">Madhya Pradesh</option>
+                    <option value="Telangana">Telangana</option>
+                    <option value="Andhra Pradesh">Andhra Pradesh</option>
+                    <option value="Rajasthan">Rajasthan</option>
+                    <option value="Delhi">Delhi</option>
+                    <option value="Uttar Pradesh">Uttar Pradesh</option>
+                    <option value="Tamil Nadu">Tamil Nadu</option>
+                    <option value="Kerala">Kerala</option>
+                    <option value="Other">Other</option>
+                </select>
+            </div>
+
+            <div class="col-md-12">
+                <label>Address</label>
+                <textarea name="customer_address"
+                          rows="2"
+                          placeholder="Customer address"></textarea>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- PRODUCT DETAILS -->
+    <div class="card">
+        <div class="page-header">
+            <div>
+                <h3>Products</h3>
+                <p>Add products to this invoice.</p>
+            </div>
+
+            <button type="button" class="btn btn-primary"
+                    id="addProductBtn">
+                + Add Product
+            </button>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table" id="productsTable">
+                <thead>
+                    <tr>
+                        <th>Product</th>
+                        <th>Available</th>
+                        <th>Quantity</th>
+                        <th>Selling Price (₹)</th>
+                        <th>GST Rate</th>
+                        <th>Amount (₹)</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody id="productRows">
+                    <!-- JavaScript adds product rows -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+
+    <!-- BILL SETTINGS -->
+    <div class="card">
+        <h3>Bill Settings</h3>
+
+        <div class="row">
+
+            <div class="col-md-4">
+                <label>
+                    <input type="checkbox"
+                           name="gst_enabled"
+                           id="gstEnabled">
+                    Apply GST
+                </label>
+                <p>Turn on to calculate GST using product GST rates.</p>
+            </div>
+
+            <div class="col-md-4">
+                <label>Discount (₹)</label>
+                <input type="number"
+                       name="discount_amount"
+                       id="discountAmount"
+                       value="0"
+                       min="0"
+                       step="0.01">
+            </div>
+
+            <div class="col-md-4">
+                <label>Payment Method</label>
+                <select name="payment_method" required>
+                    <option value="CASH">Cash</option>
+                    <option value="UPI">UPI</option>
+                    <option value="CARD">Card</option>
+                    <option value="BANK TRANSFER">Bank Transfer</option>
+                </select>
+            </div>
+
+            <div class="col-md-4">
+                <label>Amount Paid (₹)</label>
+                <input type="number"
+                       name="amount_paid"
+                       id="amountPaid"
+                       value="0"
+                       min="0"
+                       step="0.01">
+            </div>
+
+            <div class="col-md-8">
+                <label>Notes</label>
+                <textarea name="notes" rows="2"></textarea>
+            </div>
+
+        </div>
+    </div>
+
+
+    <!-- BILL SUMMARY -->
+    <div class="card">
+        <h3>Invoice Summary</h3>
+
+        <div class="table-responsive">
+            <table class="table">
+                <tr>
+                    <th>Subtotal</th>
+                    <td id="subtotalDisplay">₹0.00</td>
+                </tr>
+
+                <tr>
+                    <th>Discount</th>
+                    <td id="discountDisplay">₹0.00</td>
+                </tr>
+
+                <tr>
+                    <th>Taxable Amount</th>
+                    <td id="taxableDisplay">₹0.00</td>
+                </tr>
+
+                <tr>
+                    <th>CGST</th>
+                    <td id="cgstDisplay">₹0.00</td>
+                </tr>
+
+                <tr>
+                    <th>SGST</th>
+                    <td id="sgstDisplay">₹0.00</td>
+                </tr>
+
+                <tr>
+                    <th>IGST</th>
+                    <td id="igstDisplay">₹0.00</td>
+                </tr>
+
+                <tr>
+                    <th>Grand Total</th>
+                    <td><strong id="grandTotalDisplay">₹0.00</strong></td>
+                </tr>
+
+                <tr>
+                    <th>Balance Due</th>
+                    <td id="balanceDisplay">₹0.00</td>
+                </tr>
+            </table>
+        </div>
+
+        <button type="submit" class="btn btn-primary">
+            Generate Invoice & Download PDF
+        </button>
+
+    </div>
+
+</form>
+
+
+<!-- PRODUCT OPTIONS TEMPLATE -->
+<template id="productOptions">
+    <option value="">Select Product</option>
+
+    {% for product in products %}
+        <option value="{{ product.id }}"
+                data-stock="{{ product.quantity }}"
+                data-price="{{ product.selling_price }}"
+                data-gst="{{ product.gst_rate }}">
+            {{ product.name }} ({{ product.sku or 'No SKU' }})
+        </option>
+    {% endfor %}
+</template>
+
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const rows = document.getElementById("productRows");
+    const addButton = document.getElementById("addProductBtn");
+    const optionsTemplate = document.getElementById("productOptions");
+
+    const gstEnabled = document.getElementById("gstEnabled");
+    const customerState = document.getElementById("customerState");
+    const discountInput = document.getElementById("discountAmount");
+    const amountPaidInput = document.getElementById("amountPaid");
+
+    function formatMoney(value) {
+        return "₹" + value.toFixed(2);
+    }
+
+    function addProductRow() {
+
+        const row = document.createElement("tr");
+
+        row.innerHTML = `
+            <td>
+                <select name="product_id[]" class="product-select" required>
+                </select>
+            </td>
+
+            <td class="available-stock">-</td>
+
+            <td>
+                <input type="number"
+                       name="quantity[]"
+                       class="quantity-input"
+                       value="1"
+                       min="1"
+                       required>
+            </td>
+
+            <td>
+                <input type="number"
+                       name="selling_price[]"
+                       class="price-input"
+                       value="0.00"
+                       min="0.01"
+                       step="0.01"
+                       required>
+            </td>
+
+            <td class="gst-rate">-</td>
+
+            <td class="line-total">₹0.00</td>
+
+            <td>
+                <button type="button" class="remove-row">
+                    Remove
+                </button>
+            </td>
+        `;
+
+        const select = row.querySelector(".product-select");
+        select.innerHTML = optionsTemplate.innerHTML;
+
+        rows.appendChild(row);
+
+        row.querySelectorAll("input, select").forEach(input => {
+            input.addEventListener("input", calculateBill);
+            input.addEventListener("change", calculateBill);
+        });
+
+        select.addEventListener("change", function () {
+
+            const option = select.selectedOptions[0];
+
+            if (option && option.value) {
+                row.querySelector(".available-stock").textContent =
+                    option.dataset.stock;
+
+                row.querySelector(".price-input").value =
+                    Number(option.dataset.price).toFixed(2);
+
+                row.querySelector(".gst-rate").textContent =
+                    Number(option.dataset.gst).toFixed(2) + "%";
+            } else {
+                row.querySelector(".available-stock").textContent = "-";
+                row.querySelector(".gst-rate").textContent = "-";
+                row.querySelector(".price-input").value = "0.00";
+            }
+
+            calculateBill();
+        });
+
+        row.querySelector(".remove-row").addEventListener(
+            "click",
+            function () {
+                row.remove();
+                calculateBill();
+            }
+        );
+
+        calculateBill();
+    }
+
+
+    function calculateBill() {
+
+        let subtotal = 0;
+        let totalCgst = 0;
+        let totalSgst = 0;
+        let totalIgst = 0;
+
+        const sameState =
+            customerState.value.trim().toLowerCase() === "maharashtra";
+
+        rows.querySelectorAll("tr").forEach(row => {
+
+            const select = row.querySelector(".product-select");
+            const quantity = Number(
+                row.querySelector(".quantity-input").value
+            );
+
+            const price = Number(
+                row.querySelector(".price-input").value
+            );
+
+            const option = select.selectedOptions[0];
+
+            const gstRate = option && option.value
+                ? Number(option.dataset.gst)
+                : 0;
+
+            const lineAmount = quantity * price;
+
+            row.querySelector(".line-total").textContent =
+                formatMoney(lineAmount);
+
+            subtotal += lineAmount;
+
+            if (gstEnabled.checked && sameState) {
+                const tax = lineAmount * gstRate / 100;
+                totalCgst += tax / 2;
+                totalSgst += tax / 2;
+            } else if (gstEnabled.checked) {
+                totalIgst += lineAmount * gstRate / 100;
+            }
+        });
+
+        const discount = Math.max(
+            0,
+            Number(discountInput.value) || 0
+        );
+
+        const taxable = Math.max(0, subtotal - discount);
+
+        // Preview only: the server performs the final
+        // proportional discount and GST calculation.
+        const discountRatio = subtotal > 0
+            ? taxable / subtotal
+            : 0;
+
+        totalCgst *= discountRatio;
+        totalSgst *= discountRatio;
+        totalIgst *= discountRatio;
+
+        const gstTotal = totalCgst + totalSgst + totalIgst;
+        const grandTotal = taxable + gstTotal;
+
+        const paid = Math.max(
+            0,
+            Number(amountPaidInput.value) || 0
+        );
+
+        const balance = Math.max(0, grandTotal - paid);
+
+        document.getElementById("subtotalDisplay").textContent =
+            formatMoney(subtotal);
+
+        document.getElementById("discountDisplay").textContent =
+            formatMoney(discount);
+
+        document.getElementById("taxableDisplay").textContent =
+            formatMoney(taxable);
+
+        document.getElementById("cgstDisplay").textContent =
+            formatMoney(totalCgst);
+
+        document.getElementById("sgstDisplay").textContent =
+            formatMoney(totalSgst);
+
+        document.getElementById("igstDisplay").textContent =
+            formatMoney(totalIgst);
+
+        document.getElementById("grandTotalDisplay").textContent =
+            formatMoney(grandTotal);
+
+        document.getElementById("balanceDisplay").textContent =
+            formatMoney(balance);
+    }
+
+
+    addButton.addEventListener("click", addProductRow);
+
+    gstEnabled.addEventListener("change", calculateBill);
+    customerState.addEventListener("change", calculateBill);
+    discountInput.addEventListener("input", calculateBill);
+    amountPaidInput.addEventListener("input", calculateBill);
+
+    document.getElementById("invoiceForm").addEventListener(
+        "submit",
+        function (event) {
+
+            if (rows.querySelectorAll("tr").length === 0) {
+                event.preventDefault();
+                alert("Please add at least one product.");
+            }
+        }
+    );
+
+    addProductRow();
+
+});
+</script>
+
+{% endblock %}

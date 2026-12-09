@@ -1,0 +1,151 @@
+
+{% extends "inventory/base.html" %}
+
+{% block title %}Inventory Dashboard | StoreHub{% endblock %}
+
+{% block content %}
+
+<div class="welcome-section">
+    <div>
+        <h2>Inventory Dashboard</h2>
+        <p>Welcome back! Here's what's happening with your inventory.</p>
+    </div>
+
+    <a href="{{ url_for('inventory.index') }}"
+       class="btn btn-outline">
+        View All Products →
+    </a>
+</div>
+
+<!-- Statistics -->
+<div class="stats-grid">
+
+    <div class="stat-card">
+        <div class="stat-icon blue">▤</div>
+        <p>Total Products</p>
+        <h2>{{ total_products }}</h2>
+        <small>Products in your store</small>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-icon purple">▣</div>
+        <p>Total Categories</p>
+        <h2>{{ total_categories }}</h2>
+        <small>Available categories</small>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-icon green">▥</div>
+        <p>Total Stock Units</p>
+        <h2>{{ total_stock }}</h2>
+        <small>Units currently available</small>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-icon orange">⚠</div>
+        <p>Low Stock Products</p>
+        <h2>{{ low_stock }}</h2>
+        <small>Products requiring attention</small>
+    </div>
+
+</div>
+
+<!-- Recent Products -->
+<div class="content-card">
+    <div class="section-heading">
+        <div>
+            <h3>Recent Products</h3>
+            <p>Recently added inventory items</p>
+        </div>
+
+        <a href="{{ url_for('inventory.index') }}" class="text-link">
+            View all
+        </a>
+    </div>
+
+    <div class="table-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    <th>Product</th>
+                    <th>SKU</th>
+                    <th>Price</th>
+                    <th>Quantity</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for product in recent_products %}
+                <tr>
+                    <td><strong>{{ product.name }}</strong></td>
+                    <td>{{ product.sku }}</td>
+                    <td>₹{{ "%.2f"|format(product.price) }}</td>
+                    <td>{{ product.quantity }}</td>
+                    <td>
+                        {% if product.quantity <= product.min_stock %}
+                            <span class="status low">Low Stock</span>
+                        {% else %}
+                            <span class="status available">Available</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="5" class="empty-state">
+                        No products available. Add your first product.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Low Stock -->
+<div class="content-card">
+    <div class="section-heading">
+        <div>
+            <h3>Low Stock Alerts</h3>
+            <p>Products that need restocking</p>
+        </div>
+    </div>
+
+    <div class="table-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    <th>Product</th>
+                    <th>SKU</th>
+                    <th>Available Stock</th>
+                    <th>Minimum Stock</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for product in low_stock_products %}
+                <tr>
+                    <td>{{ product.name }}</td>
+                    <td>{{ product.sku }}</td>
+                    <td>
+                        <span class="status low">
+                            {{ product.quantity }}
+                        </span>
+                    </td>
+                    <td>{{ product.min_stock }}</td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="4" class="empty-state">
+                        No low-stock products. Everything looks good!
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% endblock %}
+
+

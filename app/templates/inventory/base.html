@@ -1,0 +1,150 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{% block title %}Inventory | Vighnesh StoreHub{% endblock %}</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/inventory.css') }}">
+</head>
+
+<body>
+
+<div class="app-layout">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+        <div class="brand">
+            <div class="brand-icon">V</div>
+            <div>
+                <h2>StoreHub</h2>
+                <small>Management System</small>
+            </div>
+        </div>
+
+        <div class="nav-label">MAIN MENU</div>
+
+        <nav>
+
+            <!-- Dashboard -->
+            <a href="{{ url_for('inventory.index') }}"
+               class="nav-link {% if request.endpoint == 'inventory.index' %}active{% endif %}">
+                <span>▦</span> Dashboard
+            </a>
+
+            <!-- Billing / POS -->
+            <a href="{{ url_for('billing.create_invoice') }}"
+            class="nav-link {% if request.endpoint == 'billing.create_invoice' %}active{% endif %}">
+                <span>₹</span> Billing / POS
+            </a>
+
+            <!-- Invoice History -->
+            <a href="{{ url_for('billing.invoices') }}"
+            class="nav-link {% if request.endpoint in ['billing.invoices', 'billing.invoice_pdf'] %}active{% endif %}">
+                <span>▤</span> Invoice History
+            </a>
+
+            <!-- Products -->
+            <a href="{{ url_for('inventory.index') }}"
+               class="nav-link {% if request.endpoint in ['inventory.index', 'inventory.add_product', 'inventory.edit_product'] %}active{% endif %}">
+                <span>▤</span> Products
+            </a>
+
+            <!-- Categories -->
+            <a href="{{ url_for('inventory.categories') }}"
+               class="nav-link {% if request.endpoint in ['inventory.categories', 'inventory.add_category', 'inventory.edit_category'] %}active{% endif %}">
+                <span>▣</span> Categories
+            </a>
+
+            <!-- Stock Management -->
+            <a href="{{ url_for('inventory.stock') }}"
+               class="nav-link {% if request.endpoint in ['inventory.stock', 'inventory.add_stock_movement'] %}active{% endif %}">
+                <span>⇅</span> Stock Management
+            </a>
+
+            <!-- Low Stock Alerts -->
+            <a href="{{ url_for('inventory.low_stock') }}"
+               class="nav-link {% if request.endpoint == 'inventory.low_stock' %}active{% endif %}">
+                <span>⚠</span> Low Stock Alerts
+            </a>
+
+            <!-- Reports -->
+            <a href="{{ url_for('inventory.reports') }}"
+               class="nav-link {% if request.endpoint == 'inventory.reports' %}active{% endif %}">
+                <span>▥</span> Reports
+            </a>
+
+        </nav>
+
+        <!-- SIDEBAR BOTTOM -->
+        <div class="sidebar-bottom">
+            <div class="user-avatar">A</div>
+            <div>
+                <strong>Administrator</strong>
+                <small>Store Manager</small>
+            </div>
+        </div>
+
+    </aside>
+
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+        <!-- TOPBAR -->
+        <header class="topbar">
+
+            <div>
+                <h3>Inventory Management</h3>
+                <p>Manage your store products and stock</p>
+            </div>
+
+            <a href="{{ url_for('inventory.add_product') }}"
+               class="btn btn-primary">
+                + Add Product
+            </a>
+
+        </header>
+
+
+        <!-- PAGE CONTENT -->
+        <section class="page-content">
+
+            <!-- FLASH MESSAGES -->
+            {% with messages = get_flashed_messages(with_categories=true) %}
+
+                {% if messages %}
+
+                    {% for category, message in messages %}
+
+                        <div class="alert alert-{{ category }}">
+                            {{ message }}
+                        </div>
+
+                    {% endfor %}
+
+                {% endif %}
+
+            {% endwith %}
+
+
+            <!-- CHILD TEMPLATE CONTENT -->
+            {% block content %}{% endblock %}
+
+        </section>
+
+    </main>
+
+</div>
+
+
+<!-- JAVASCRIPT -->
+<script src="{{ url_for('static', filename='js/inventory.js') }}"></script>
+
+</body>
+</html>

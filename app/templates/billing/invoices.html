@@ -1,0 +1,145 @@
+
+{% extends "inventory/base.html" %}
+
+{% block title %}Invoice History | Vighnesh StoreHub{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+    <div>
+        <h2>Invoice History</h2>
+        <p>View and download your previous invoices.</p>
+    </div>
+
+    <a href="{{ url_for('billing.create_invoice') }}"
+       class="btn btn-primary">
+        + Create Invoice
+    </a>
+</div>
+
+<div class="card">
+
+    <form method="GET" class="search-form">
+        <input type="text"
+               name="search"
+               value="{{ search }}"
+               placeholder="Search invoice number, customer or phone">
+
+        <button type="submit" class="btn btn-primary">
+            Search
+        </button>
+
+        <a href="{{ url_for('billing.invoices') }}" class="btn">
+            Clear
+        </a>
+    </form>
+
+    <div class="table-responsive">
+
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Invoice Number</th>
+                    <th>Date</th>
+                    <th>Customer</th>
+                    <th>Grand Total</th>
+                    <th>Paid</th>
+                    <th>Balance</th>
+                    <th>Payment Status</th>
+                    <th>GST</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for invoice in invoices.items %}
+
+                <tr>
+                    <td>{{ loop.index }}</td>
+
+                    <td>
+                        <strong>{{ invoice.invoice_number }}</strong>
+                    </td>
+
+                    <td>
+                        {{ invoice.invoice_date.strftime('%d-%m-%Y') }}
+                    </td>
+
+                    <td>
+                        {{ invoice.customer_name or 'Walk-in Customer' }}
+                    </td>
+
+                    <td>₹{{ "%.2f"|format(invoice.grand_total) }}</td>
+
+                    <td>₹{{ "%.2f"|format(invoice.amount_paid) }}</td>
+
+                    <td>₹{{ "%.2f"|format(invoice.balance_due) }}</td>
+
+                    <td>
+                        {% if invoice.payment_status == 'PAID' %}
+                            <span class="badge bg-success">Paid</span>
+                        {% elif invoice.payment_status == 'PARTIAL' %}
+                            <span class="badge bg-warning">Partial</span>
+                        {% else %}
+                            <span class="badge bg-danger">Unpaid</span>
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        {% if invoice.gst_enabled %}
+                            <span class="badge bg-success">GST ON</span>
+                        {% else %}
+                            <span class="badge bg-secondary">GST OFF</span>
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        <a href="{{ url_for('billing.invoice_pdf', invoice_id=invoice.id) }}"
+                           class="btn btn-primary"
+                           target="_blank">
+                            PDF
+                        </a>
+                    </td>
+                </tr>
+
+                {% else %}
+
+                <tr>
+                    <td colspan="10" class="text-center">
+                        No invoices found.
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+        </table>
+
+    </div>
+
+    <!-- PAGINATION -->
+    <div class="pagination">
+
+        {% if invoices.has_prev %}
+            <a href="{{ url_for('billing.invoices', page=invoices.prev_num, search=search) }}">
+                Previous
+            </a>
+        {% endif %}
+
+        <span>
+            Page {{ invoices.page }} of {{ invoices.pages or 1 }}
+        </span>
+
+        {% if invoices.has_next %}
+            <a href="{{ url_for('billing.invoices', page=invoices.next_num, search=search) }}">
+                Next
+            </a>
+        {% endif %}
+
+    </div>
+
+</div>
+
+{% endblock %}

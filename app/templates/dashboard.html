@@ -1,0 +1,215 @@
+{% extends "base.html" %}
+
+{% block title %}
+Dashboard | Vighnesh StoreHub
+{% endblock %}
+
+
+{% block content %}
+
+<div class="page-header">
+
+    <div>
+        <h3>Dashboard</h3>
+
+        <p>
+            Welcome to Vighnesh StoreHub!
+            Manage your store efficiently.
+        </p>
+    </div>
+
+    <div>
+        <span class="date-label">
+            <i class="bi bi-calendar3"></i>
+            Store Overview
+        </span>
+
+        <form method="POST"
+              action="{{ url_for('auth.logout') }}"
+              style="display: inline-block; margin-left: 15px;">
+
+            <input type="hidden" name="csrf_token"
+                   value="{{ csrf_token() }}">
+
+            <button type="submit" class="btn btn-danger">
+                <i class="bi bi-box-arrow-right"></i>
+                Logout
+            </button>
+
+        </form>
+    </div>
+
+</div>
+
+
+<!-- Summary Cards -->
+<div class="row g-4 mb-4">
+
+    <div class="col-xl-3 col-md-6">
+
+        <div class="stat-card">
+
+            <div class="stat-icon blue">
+                <i class="bi bi-currency-rupee"></i>
+            </div>
+
+            <div>
+                <p>Today's Sales</p>
+                <h3>₹0.00</h3>
+                <small>Sales overview</small>
+            </div>
+
+        </div>
+
+    </div>
+
+
+    
+
+
+    <div class="col-xl-3 col-md-6">
+
+        <div class="stat-card">
+
+            <div class="stat-icon green">
+                <i class="bi bi-people"></i>
+            </div>
+
+            <div>
+                <p>Total Customers</p>
+                <h3>0</h3>
+                <small>Registered customers</small>
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <div class="col-xl-3 col-md-6">
+
+        <div class="stat-card">
+
+            <div class="stat-icon orange">
+                <i class="bi bi-box-seam"></i>
+            </div>
+
+            <div>
+                <p>Total Products</p>
+                <h3>0</h3>
+                <small>Available products</small>
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <div class="col-xl-3 col-md-6">
+
+        <div class="stat-card">
+
+            <div class="stat-icon purple">
+                <i class="bi bi-journal-text"></i>
+            </div>
+
+            <div>
+                <p>Pending Khata</p>
+                <h3>₹0.00</h3>
+                <small>Customer outstanding</small>
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- Welcome Section -->
+<div class="welcome-card">
+
+    <div>
+
+        <span class="welcome-label">
+            YOUR BUSINESS, ONE PLATFORM
+        </span>
+
+        <h2>
+            Welcome to StoreHub
+        </h2>
+
+        <p>
+            Manage billing, inventory, customers,
+            digital Khata and business reports
+            from one place.
+        </p>
+
+    </div>
+
+    <div class="welcome-icon">
+        <i class="bi bi-shop"></i>
+    </div>
+
+</div>
+
+
+<!-- Quick Actions -->
+<div class="section-heading">
+
+    <h5>Quick Access</h5>
+
+    <span>Store management modules</span>
+
+</div>
+
+
+<div class="row g-3">
+
+    <div class="col-lg-3 col-md-6">
+
+        <div class="quick-card">
+            <i class="bi bi-receipt"></i>
+            <h6>New Billing</h6>
+            <small>Create customer invoices</small>
+        </div>
+
+    </div>
+
+
+    <div class="col-lg-3 col-md-6">
+
+        <div class="quick-card">
+            <i class="bi bi-book"></i>
+            <h6>Khata Book</h6>
+            <small>Manage customer credit</small>
+        </div>
+
+    </div>
+
+
+    <div class="col-lg-3 col-md-6">
+
+        <div class="quick-card">
+            <i class="bi bi-box-seam"></i>
+            <h6>Inventory</h6>
+            <small>Manage store products</small>
+        </div>
+
+    </div>
+
+
+    <div class="col-lg-3 col-md-6">
+
+        <div class="quick-card">
+            <i class="bi bi-bar-chart"></i>
+            <h6>Reports</h6>
+            <small>View business performance</small>
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}
+

@@ -1,0 +1,95 @@
+
+{% extends "inventory/base.html" %}
+
+{% block title %}Low Stock Alerts | Vighnesh StoreHub{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+    <div>
+        <h3>Low Stock Alerts</h3>
+        <p>Products that need restocking.</p>
+    </div>
+
+    <a href="{{ url_for('inventory.stock') }}"
+       class="btn btn-primary">
+        Manage Stock
+    </a>
+</div>
+
+<div class="card">
+
+    <div class="card-header">
+        <h5>Products Requiring Restock</h5>
+        <span>{{ products|length }} Products</span>
+    </div>
+
+    <div class="table-responsive">
+
+        <table class="table table-hover align-middle">
+
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Product</th>
+                    <th>SKU</th>
+                    <th>Category</th>
+                    <th>Available Stock</th>
+                    <th>Reorder Level</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for product in products %}
+
+                <tr>
+                    <td>{{ loop.index }}</td>
+
+                    <td>
+                        <strong>{{ product.name }}</strong>
+                    </td>
+
+                    <td>{{ product.sku or '-' }}</td>
+
+                    <td>
+                        {{ product.category.name if product.category else '-' }}
+                    </td>
+
+                    <td>{{ product.quantity }}</td>
+
+                    <td>{{ product.reorder_level }}</td>
+
+                    <td>
+                        {% if product.quantity == 0 %}
+                            <span class="badge bg-danger">
+                                Out of Stock
+                            </span>
+                        {% else %}
+                            <span class="badge bg-warning text-dark">
+                                Low Stock
+                            </span>
+                        {% endif %}
+                    </td>
+                </tr>
+
+                {% else %}
+
+                <tr>
+                    <td colspan="7" class="text-center">
+                        All products have sufficient stock!
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+{% endblock %}

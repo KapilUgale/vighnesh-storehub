@@ -1,0 +1,277 @@
+
+{% extends "inventory/base.html" %}
+
+{% block title %}
+Stock Management | Vighnesh StoreHub
+{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+    <div>
+        <h3>Stock Management</h3>
+        <p>Manage stock-in, stock-out and stock movement history.</p>
+    </div>
+</div>
+
+<!-- FLASH MESSAGES -->
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+        {% for category, message in messages %}
+            <div class="alert alert-{{ category }} alert-dismissible fade show">
+                {{ message }}
+                <button type="button"
+                        class="btn-close"
+                        data-bs-dismiss="alert"></button>
+            </div>
+        {% endfor %}
+    {% endif %}
+{% endwith %}
+
+
+<!-- STOCK SUMMARY -->
+
+<div class="row g-3 mb-4">
+
+    <div class="col-md-4">
+        <div class="card p-3">
+            <h6>Total Products</h6>
+            <h3>{{ total_products }}</h3>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card p-3">
+            <h6>Total Stock Units</h6>
+            <h3>{{ total_stock_units }}</h3>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card p-3">
+            <h6>Low Stock Products</h6>
+            <h3>{{ low_stock_count }}</h3>
+        </div>
+    </div>
+
+</div>
+
+
+<!-- ADD STOCK MOVEMENT -->
+
+<div class="card mb-4">
+
+    <div class="card-header">
+        <h5>Record Stock Movement</h5>
+    </div>
+
+    <div class="card-body">
+
+        <form method="POST"
+              action="{{ url_for('inventory.add_stock_movement') }}">
+
+            {% if csrf_token is defined %}
+                <input type="hidden" name="csrf_token"
+                       value="{{ csrf_token() }}">
+            {% endif %}
+
+            <div class="row g-3">
+
+                <div class="col-md-6">
+
+                    <label class="form-label">
+                        Select Product *
+                    </label>
+
+                    <select name="product_id"
+                            class="form-select"
+                            required>
+
+                        <option value="">Choose Product</option>
+
+                        {% for product in products %}
+
+                        <option value="{{ product.id }}">
+                            {{ product.name }}
+                            (Available: {{ product.quantity }})
+                        </option>
+
+                        {% endfor %}
+
+                    </select>
+
+                </div>
+
+
+                <div class="col-md-6">
+
+                    <label class="form-label">
+                        Movement Type *
+                    </label>
+
+                    <select name="movement_type"
+                            class="form-select"
+                            required>
+
+                        <option value="">Select Movement</option>
+                        <option value="IN">Stock In</option>
+                        <option value="OUT">Stock Out</option>
+
+                    </select>
+
+                </div>
+
+
+                <div class="col-md-6">
+
+                    <label class="form-label">
+                        Quantity *
+                    </label>
+
+                    <input type="number"
+                           name="quantity"
+                           class="form-control"
+                           min="1"
+                           required
+                           placeholder="Enter quantity">
+
+                </div>
+
+
+                <div class="col-md-6">
+
+                    <label class="form-label">
+                        Reference
+                    </label>
+
+                    <input type="text"
+                           name="reference"
+                           class="form-control"
+                           maxlength="100"
+                           placeholder="Invoice / Bill Number">
+
+                </div>
+
+
+                <div class="col-12">
+
+                    <label class="form-label">
+                        Note
+                    </label>
+
+                    <textarea name="note"
+                              class="form-control"
+                              rows="3"
+                              placeholder="Enter additional details"></textarea>
+
+                </div>
+
+
+                <div class="col-12">
+
+                    <button type="submit"
+                            class="btn btn-primary">
+
+                        Save Stock Movement
+
+                    </button>
+
+                </div>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+
+<!-- STOCK MOVEMENT HISTORY -->
+
+<div class="card">
+
+    <div class="card-header">
+        <h5>Stock Movement History</h5>
+        <span>{{ movements|length }} Records</span>
+    </div>
+
+    <div class="table-responsive">
+
+        <table class="table table-hover align-middle">
+
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Product</th>
+                    <th>Movement</th>
+                    <th>Quantity</th>
+                    <th>Reference</th>
+                    <th>Note</th>
+                    <th>Date</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for movement in movements %}
+
+                <tr>
+
+                    <td>{{ loop.index }}</td>
+
+                    <td>
+                        <strong>{{ movement.product.name }}</strong>
+                    </td>
+
+                    <td>
+
+                        {% if movement.movement_type == 'IN' %}
+
+                            <span class="badge bg-success">
+                                Stock In
+                            </span>
+
+                        {% else %}
+
+                            <span class="badge bg-danger">
+                                Stock Out
+                            </span>
+
+                        {% endif %}
+
+                    </td>
+
+                    <td>{{ movement.quantity }}</td>
+
+                    <td>{{ movement.reference or '-' }}</td>
+
+                    <td>{{ movement.note or '-' }}</td>
+
+                    <td>
+                        {{ movement.created_at.strftime('%d-%m-%Y %I:%M %p') if movement.created_at else '-' }}
+                    </td>
+
+                </tr>
+
+                {% else %}
+
+                <tr>
+                    <td colspan="7" class="text-center">
+                        No stock movements found.
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+{% endblock %}
+

@@ -1,0 +1,140 @@
+
+{% extends "inventory/base.html" %}
+
+{% block title %}Stock Reports | Vighnesh StoreHub{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+    <div>
+        <h3>Stock Reports</h3>
+        <p>Overview of your inventory and stock movements.</p>
+    </div>
+</div>
+
+<!-- INVENTORY SUMMARY -->
+
+<div class="row g-3 mb-4">
+
+    <div class="col-md-4">
+        <div class="card p-3 h-100">
+            <h6>Total Active Products</h6>
+            <h3>{{ total_products }}</h3>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card p-3 h-100">
+            <h6>Total Stock Units</h6>
+            <h3>{{ total_stock_units }}</h3>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card p-3 h-100">
+            <h6>Inventory Purchase Value</h6>
+            <h3>₹{{ "%.2f"|format(inventory_value) }}</h3>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card p-3 h-100">
+            <h6>Low Stock Products</h6>
+            <h3>{{ low_stock_count }}</h3>
+
+            <a href="{{ url_for('inventory.low_stock') }}">
+                View Low Stock
+            </a>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card p-3 h-100">
+            <h6>Total Stock In</h6>
+            <h3>{{ stock_in_total }}</h3>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card p-3 h-100">
+            <h6>Total Stock Out</h6>
+            <h3>{{ stock_out_total }}</h3>
+        </div>
+    </div>
+
+</div>
+
+
+<!-- RECENT STOCK MOVEMENTS -->
+
+<div class="card">
+
+    <div class="card-header">
+        <h5>Recent Stock Movements</h5>
+        <span>Last 30 days · Latest 20 records</span>
+    </div>
+
+    <div class="table-responsive">
+
+        <table class="table table-hover align-middle">
+
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Product</th>
+                    <th>Movement Type</th>
+                    <th>Quantity</th>
+                    <th>Reference</th>
+                    <th>Date</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for movement in recent_movements %}
+
+                <tr>
+                    <td>{{ loop.index }}</td>
+
+                    <td>{{ movement.product.name }}</td>
+
+                    <td>
+                        {% if movement.movement_type == 'IN' %}
+                            <span class="badge bg-success">
+                                Stock In
+                            </span>
+                        {% else %}
+                            <span class="badge bg-danger">
+                                Stock Out
+                            </span>
+                        {% endif %}
+                    </td>
+
+                    <td>{{ movement.quantity }}</td>
+
+                    <td>{{ movement.reference or '-' }}</td>
+
+                    <td>
+                        {{ movement.created_at.strftime('%d-%m-%Y %I:%M %p') if movement.created_at else '-' }}
+                    </td>
+                </tr>
+
+                {% else %}
+
+                <tr>
+                    <td colspan="6" class="text-center">
+                        No stock movements recorded in the last 30 days.
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+{% endblock %}

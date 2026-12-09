@@ -1,0 +1,102 @@
+
+{% extends "inventory/base.html" %}
+
+{% block title %}Add Product | StoreHub{% endblock %}
+
+{% block content %}
+
+<div class="welcome-section">
+    <div>
+        <h2>Add New Product</h2>
+        <p>Enter product details to add an item to your inventory.</p>
+    </div>
+
+    <a href="{{ url_for('inventory.index') }}" class="btn btn-outline">
+        ← Back to Products
+    </a>
+</div>
+
+<div class="content-card form-card">
+
+    <form method="POST" id="productForm">
+
+        <div class="form-grid">
+
+            <div class="form-group">
+                <label>Product Name *</label>
+                <input type="text" name="name"
+                       placeholder="Enter product name" required>
+            </div>
+
+            <div class="form-group">
+                <label>SKU *</label>
+                <input type="text" name="sku"
+                       placeholder="Example: PROD-001" required>
+            </div>
+
+            <div class="form-group">
+                <label>Category *</label>
+                <select name="category_id" required>
+                    <option value="">Select Category</option>
+
+                    {% for category in categories %}
+                    <option value="{{ category.id }}">
+                        {{ category.name }}
+                    </option>
+                    {% endfor %}
+                </select>
+
+                {% if not categories %}
+                    <small class="field-hint">
+                        No categories available. Create a category first.
+                    </small>
+                {% endif %}
+            </div>
+
+            <div class="form-group">
+                <label>Product Price (₹) *</label>
+                <input type="number" name="price"
+                       min="0" step="0.01"
+                       placeholder="Enter price" required>
+            </div>
+
+            <div class="form-group">
+                <label>Initial Stock Quantity *</label>
+                <input type="number" name="quantity"
+                       min="0" step="1"
+                       placeholder="Enter quantity" required>
+            </div>
+
+            <div class="form-group">
+                <label>Minimum Stock Level</label>
+                <input type="number" name="min_stock"
+                       min="0" value="5" required>
+            </div>
+
+            <div class="form-group full-width">
+                <label>Description</label>
+                <textarea name="description"
+                          rows="4"
+                          placeholder="Enter product description"></textarea>
+            </div>
+
+        </div>
+
+        <div class="form-actions">
+            <a href="{{ url_for('inventory.index') }}"
+               class="btn btn-outline">
+                Cancel
+            </a>
+
+            <button type="submit" class="btn btn-primary">
+                Save Product
+            </button>
+        </div>
+
+    </form>
+
+</div>
+
+{% endblock %}
+
+
